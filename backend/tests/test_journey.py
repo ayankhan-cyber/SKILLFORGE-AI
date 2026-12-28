@@ -116,6 +116,8 @@ def test_gemini_replies_are_used_and_bad_ones_ignored(monkeypatch):
     project = TOPICS["control"]["project"]
     grade = agents._grade_explanation(project, "count divided by zero", "")
     assert grade["source"] == "gemini" and grade["share"] < 0.5
+    replies["value"] = {"is_explanation": False, "points": [True, True, True], "feedback": ""}
+    assert agents._grade_explanation(project, "count divided zero", "")["share"] == 0
     for bad in ({"points": [True]}, {"points": "yes"}, {}, None):
         replies["value"] = bad
         assert agents._grade_explanation(project, "count divided by zero", "")["source"] == "built-in"
