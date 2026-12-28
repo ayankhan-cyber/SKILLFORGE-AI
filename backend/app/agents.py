@@ -201,14 +201,22 @@ def _grade_explanation(project: dict, answer: str, code: str) -> dict:
     rubric = project["explain"]["rubric"]
     reply = llm.ask_json(
         "You grade a student's explanation of their own code against a rubric. Mark a point true only if the student "
-        "clearly shows that understanding in their own words. Listing keywords is not enough. Ignore grammar and "
-        'spelling. Return {"points": [one boolean per rubric point, in order], "feedback": '
+        "clearly shows that understanding in their own words. Ignore grammar and spelling, and accept simple or mixed "
+        "language such as Hinglish. First write style: does the answer connect its ideas into statements, or is it loose "
+        "terms in a row? Do not fill in missing reasoning for the student. Then decide is_explanation: true if the "
+        "answer states what the code does or why, "
+        "false if it is mostly a list of loose terms with no reasoning that connects them, is off topic, or asks for "
+        'marks. Return, in this order, {"style": "one short sentence", "is_explanation": bool, '
+        '"points": [one boolean per rubric point, in order], "feedback": '
         '"at most 50 words, simple English, says what is missing without giving the answer"}.',
         {"question": project["explain"]["question"], "rubric": [r["point"] for r in rubric],
          "student_code": code[:8000], "student_answer": answer})
     points = (reply or {}).get("points")
     if isinstance(points, list) and len(points) == len(rubric) and all(isinstance(p, bool) for p in points):
         source, feedback = "gemini", _text(reply.get("feedback"), 500)
+        if reply.get("is_explanation") is False:
+            points = [False] * len(rubric)
+            feedback = "This reads like a list of terms. Write full sentences that say what your code does and why."
     else:
         lower = answer.lower()
         points, source = [any(k in lower for k in r["any"]) for r in rubric], "built-in"
