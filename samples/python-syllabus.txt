@@ -1,0 +1,7 @@
+Programming in Python - Semester 2
+Unit 1: Variables, conditional statements and loops
+Unit 2: Strings and text processing
+Unit 3: Lists, tuples and dictionaries
+Unit 4: Functions, scope and recursion
+Unit 5: Exception handling and file operations
+Unit 6: Classes, objects and inheritance
